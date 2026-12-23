@@ -24,8 +24,25 @@ import { trackEvent, trackPurchaseOnce } from "../../lib/analytics";
 // exige esos datos completos, el intento de activación fallaría y el
 // evento de Stripe quedaría marcado "ya procesado" para siempre (sin
 // reintento automático posible) — confirmado real probando en local.
-type Paso = "plan" | "empresa" | "config" | "credenciales" | "pago" | "completado";
-const PASOS_VALIDOS: Paso[] = ["plan", "empresa", "config", "credenciales", "pago", "completado"];
+type Paso = "plan" | "empresa" | "giro" | "config" | "credenciales" | "pago" | "completado";
+const PASOS_VALIDOS: Paso[] = ["plan", "empresa", "giro", "config", "credenciales", "pago", "completado"];
+
+// Arquitectura A ("Registrar venta" por giro de negocio, punto en curso):
+// mismos 6 valores que el ENUM de `tenants.modo_venta`
+// (control/scripts/ensureSchema.js) y MODOS_VENTA_VALIDOS
+// (control/utils/tenantIntake.js) — duplicado a propósito, repos
+// separados sin build step compartido, mismo criterio que PLANES_PUBLICOS
+// de onboardingBorrador.js. 'producto' no aparece aquí: es el default
+// implícito de "No estoy seguro / Decidir después", nunca una opción que
+// el visitante elija a mano.
+const GIROS_NEGOCIO: { valor: string; etiqueta: string; ejemplos: string }[] = [
+  { valor: "servicio", etiqueta: "Servicio base", ejemplos: "Consultorías, clases, talleres, trámites" },
+  { valor: "farmacia", etiqueta: "Farmacia", ejemplos: "Farmacias, boticas, droguerías" },
+  { valor: "abarrotes", etiqueta: "Abarrotes", ejemplos: "Tiendas de conveniencia, misceláneas, minisúper" },
+  { valor: "eventos", etiqueta: "Organizador de eventos", ejemplos: "Bodas, XV años, banquetes, renta de mobiliario" },
+  { valor: "salon", etiqueta: "Salón de belleza", ejemplos: "Estéticas, barberías, spas, manicure" },
+  { valor: "bebidas", etiqueta: "Vendedor de bebidas", ejemplos: "Depósitos, cervecerías, distribuidoras, vinaterías" },
+];
 
 // Resultado ya NO lo arma convertirBorrador() en el navegador (eso ahora
 // corre del lado del webhook de Stripe) — lo arma el polling de
@@ -109,6 +126,7 @@ interface EstadoBorrador {
   nombreEmpresa: string;
   slug: string;
   contactoEmail: string;
+  giroNegocio: string;
   nombreComercial: string;
   zonaHoraria: string;
   adminNombre: string;
@@ -124,6 +142,7 @@ const ESTADO_INICIAL: EstadoBorrador = {
   nombreEmpresa: "",
   slug: "",
   contactoEmail: "",
+  giroNegocio: "",
   nombreComercial: "",
   zonaHoraria: "America/Mexico_City",
   adminNombre: "",
@@ -397,6 +416,7 @@ export default function OnboardingModal() {
           nombreEmpresa: borrador.nombreEmpresa || prev.nombreEmpresa,
           slug: borrador.slug || prev.slug,
           contactoEmail: borrador.contactoEmail || prev.contactoEmail,
+          giroNegocio: borrador.giroNegocio || prev.giroNegocio,
           nombreComercial: borrador.nombreComercial || prev.nombreComercial,
           zonaHoraria: borrador.zonaHoraria || prev.zonaHoraria,
           adminNombre: borrador.adminNombre || prev.adminNombre,
@@ -610,12 +630,22 @@ export default function OnboardingModal() {
             onCambiarCorreo={(contactoEmail) => setEstado((prev) => ({ ...prev, contactoEmail }))}
             onAtras={() => setPaso("plan")}
             onContinuar={() =>
-              avanzar("config", {
+              avanzar("giro", {
                 nombreEmpresa: estado.nombreEmpresa,
                 slug: estado.slug,
                 contactoEmail: estado.contactoEmail,
               })
             }
+          />
+        )}
+
+        {paso === "giro" && (
+          <PasoGiro
+            estado={estado}
+            cargando={cargando}
+            onElegirGiro={(giroNegocio) => setEstado((prev) => ({ ...prev, giroNegocio }))}
+            onAtras={() => setPaso("empresa")}
+            onContinuar={() => avanzar("config", { giroNegocio: estado.giroNegocio })}
           />
         )}
 
@@ -625,7 +655,7 @@ export default function OnboardingModal() {
             cargando={cargando}
             onCambiarNombreComercial={(nombreComercial) => setEstado((prev) => ({ ...prev, nombreComercial }))}
             onCambiarZona={(zonaHoraria) => setEstado((prev) => ({ ...prev, zonaHoraria }))}
-            onAtras={() => setPaso("empresa")}
+            onAtras={() => setPaso("giro")}
             onContinuar={() => {
               // El campo de correo del admin en el paso siguiente MUESTRA
               // contactoEmail como relleno si adminEmail está vacío, pero
@@ -830,7 +860,7 @@ function PasoPlan({
 }) {
   return (
     <div>
-      <Titulo eyebrow="Paso 1 de 5">Confirma tu plan</Titulo>
+      <Titulo eyebrow="Paso 1 de 6">Confirma tu plan</Titulo>
       <p className="mt-2 text-sm text-text-secondary">
         Elegiste <strong className="text-text-primary">{nombrePlan}</strong>. Puedes cambiar el
         ciclo de cobro antes de continuar.
@@ -897,7 +927,7 @@ function PasoActivarPrueba({
   const sufijoCiclo = estado.ciclo === "mensual" ? "/mes" : "/año";
   return (
     <div>
-      <Titulo eyebrow="Paso 5 de 5">Activa tu prueba gratis</Titulo>
+      <Titulo eyebrow="Paso 6 de 6">Activa tu prueba gratis</Titulo>
 
       <div className="mt-4 flex items-center gap-3 rounded-2xl border border-accent-electric/30 bg-accent-electric/5 p-4">
         <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-accent-electric text-sm font-bold text-surface-deep">
@@ -981,7 +1011,7 @@ function PasoPago({
 }) {
   return (
     <div>
-      <Titulo eyebrow="Paso 5 de 5">Método de pago</Titulo>
+      <Titulo eyebrow="Paso 6 de 6">Método de pago</Titulo>
       <p className="mt-2 text-sm text-text-secondary">
         {nombrePlan} · ${dinero(precio)}
         {estado.ciclo === "mensual" ? "/mes" : "/año"}
@@ -1032,7 +1062,7 @@ function PasoEmpresa({
 
   return (
     <div>
-      <Titulo eyebrow="Paso 2 de 5">Datos de tu empresa</Titulo>
+      <Titulo eyebrow="Paso 2 de 6">Datos de tu empresa</Titulo>
       <p className="mt-2 text-sm text-text-secondary">Con esto creamos tu espacio dedicado — tu propia base de datos y URL.</p>
 
       <div className="mt-5">
@@ -1099,6 +1129,77 @@ function PasoEmpresa({
   );
 }
 
+// Arquitectura A ("Registrar venta" por giro de negocio, punto en curso):
+// decide qué ensamble de campos arma el modal de venta en /admin (ver
+// aplicarVisibilidadInventarioEnVentas() en frontend/admin.js, mismo
+// repo portalFac). "No estoy seguro / decidir después" nunca bloquea el
+// wizard — deja giroNegocio vacío, que el backend interpreta como
+// 'producto' (el modal actual, sin ningún cambio). El admin puede
+// cambiarlo después desde el asistente de ayuda de /admin.
+function PasoGiro({
+  estado,
+  cargando,
+  onElegirGiro,
+  onAtras,
+  onContinuar,
+}: {
+  estado: EstadoBorrador;
+  cargando: boolean;
+  onElegirGiro: (v: string) => void;
+  onAtras: () => void;
+  onContinuar: () => void;
+}) {
+  return (
+    <div>
+      <Titulo eyebrow="Paso 3 de 6">¿Cuál es el giro de tu negocio?</Titulo>
+      <p className="mt-2 text-sm text-text-secondary">
+        Así preparamos "Registrar venta" con los campos que de verdad usas — lo puedes cambiar después desde tu panel
+        admin.
+      </p>
+
+      <div className="mt-5 space-y-2">
+        {GIROS_NEGOCIO.map((giro) => {
+          const activo = estado.giroNegocio === giro.valor;
+          return (
+            <button
+              key={giro.valor}
+              type="button"
+              onClick={() => onElegirGiro(giro.valor)}
+              className={`block w-full rounded-lg border px-4 py-3 text-left transition ${
+                activo
+                  ? "border-accent-electric bg-accent-electric/10"
+                  : "border-border-translucent bg-surface hover:border-accent-electric/50"
+              }`}
+            >
+              <span className="block text-sm font-semibold text-text-primary">{giro.etiqueta}</span>
+              <span className="mt-0.5 block text-xs text-text-muted">{giro.ejemplos}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onElegirGiro("")}
+        className={`mt-3 text-xs font-semibold underline-offset-2 transition hover:underline ${
+          estado.giroNegocio ? "text-text-muted" : "text-accent-electric"
+        }`}
+      >
+        No estoy seguro / decidir después
+      </button>
+
+      <div className="flex gap-3">
+        <BotonAtras onClick={onAtras} />
+        <div className="flex-1">
+          <BotonContinuar onClick={onContinuar} cargando={cargando}>
+            Continuar
+          </BotonContinuar>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function PasoConfig({
   estado,
   cargando,
@@ -1116,7 +1217,7 @@ function PasoConfig({
 }) {
   return (
     <div>
-      <Titulo eyebrow="Paso 3 de 5">Configura tu panel admin</Titulo>
+      <Titulo eyebrow="Paso 4 de 6">Configura tu panel admin</Titulo>
       <p className="mt-2 text-sm text-text-secondary">
         Esto es lo primero que vas a ajustar dentro de tu propio /admin — lo puedes cambiar después.
       </p>
@@ -1199,7 +1300,7 @@ function PasoCredenciales({
 
   return (
     <div>
-      <Titulo eyebrow="Paso 4 de 5">Usuario y contraseña del admin</Titulo>
+      <Titulo eyebrow="Paso 5 de 6">Usuario y contraseña del admin</Titulo>
       <p className="mt-2 text-sm text-text-secondary">Con esto vas a entrar a tu /admin en cuanto esté listo.</p>
 
       <div className="mt-5">

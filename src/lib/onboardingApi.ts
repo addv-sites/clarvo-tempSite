@@ -18,6 +18,7 @@ export interface Borrador {
   nombreEmpresa: string | null;
   slug: string | null;
   contactoEmail: string | null;
+  giroNegocio: string | null;
   nombreComercial: string | null;
   zonaHoraria: string;
   adminNombre: string | null;
