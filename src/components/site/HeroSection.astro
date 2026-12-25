@@ -7,6 +7,7 @@
 // nunca bloquea el render inicial del resto de la página.
 import HeroScene from "../three/HeroScene";
 import HeroWaveBackground from "../three/HeroWaveBackground";
+import { giros } from "../../data/giros";
 ---
 
 <section id="inicio" class="relative overflow-hidden pt-16 pb-20 sm:pt-20 lg:pb-28">
@@ -16,12 +17,40 @@ import HeroWaveBackground from "../three/HeroWaveBackground";
       <p class="text-sm font-semibold tracking-wide text-accent-electric uppercase">
         Más tiempo para lo que importa
       </p>
+
+      <!-- Selector de giro (propuesta 1 del artifact "6 propuestas giros +
+        neuroventas", confirmada por el usuario 2026-12-24): el titular y el
+        subtítulo se vuelven específicos al giro del visitante (efecto
+        espejo), vía JS sobre un único h1/p reales — nunca duplicando el
+        titular 6 veces con `hidden` (eso sí perjudicaría SEO: H1 repetido y
+        texto oculto). El contenido indexable por giro para SEO/GEO vive en
+        GirosSection más abajo, siempre visible. Sin JS, el Hero se queda en
+        el titular genérico — nunca se pierde contenido. -->
+      <div class="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Elige el giro de tu negocio">
+        <span class="mr-1 text-xs font-medium text-text-muted">Mi negocio es de:</span>
+        {giros.map((g) => (
+          <button
+            type="button"
+            data-giro-pill={g.valor}
+            aria-pressed="false"
+            class="giro-pill rounded-full border border-white/10 px-3.5 py-1.5 text-xs font-semibold text-text-secondary transition hover:border-white/25 hover:text-text-primary"
+          >
+            {g.pill}
+          </button>
+        ))}
+      </div>
+
       <h1 class="mt-4 font-display text-4xl font-extrabold leading-tight tracking-tight text-text-primary sm:text-5xl lg:text-[3.5rem]">
-        Tu negocio <span class="text-accent-electric">bajo control.</span>
+        <span id="hero-title-main">Tu negocio</span>{" "}
+        <span id="hero-title-accent" class="text-accent-electric">bajo control.</span>
       </h1>
-      <p class="mt-6 max-w-xl text-lg leading-relaxed text-text-secondary">
+      <p id="hero-subtitle" class="mt-6 max-w-xl text-lg leading-relaxed text-text-secondary">
         Organiza, administra y haz crecer tu negocio en un solo lugar. Ventas,
         clientes, inventario, gastos, reportes y facturas, sin complicaciones.
+      </p>
+      <p id="hero-highlight" hidden class="mt-4 inline-flex items-center gap-2 rounded-full border border-border-translucent bg-surface-card px-4 py-2 text-sm text-text-secondary">
+        <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-electric"></span>
+        <span id="hero-highlight-text"></span>
       </p>
 
       <div class="mt-8 flex flex-wrap items-center gap-4">
@@ -102,6 +131,11 @@ import HeroWaveBackground from "../three/HeroWaveBackground";
   .hero-video-dialog::backdrop {
     background: rgba(2, 6, 23, 0.8);
   }
+  .giro-pill[aria-pressed="true"] {
+    border-color: transparent;
+    background: var(--color-accent-electric);
+    color: var(--color-surface-deep);
+  }
 </style>
 
 <script>
@@ -125,4 +159,56 @@ import HeroWaveBackground from "../three/HeroWaveBackground";
     if (e.target === dialog) closeDialog();
   });
   dialog?.addEventListener("close", () => video?.pause());
+</script>
+
+<script define:vars={{ giros }}>
+  // Selector de giro del Hero: toggle, nunca navegación — un segundo click
+  // sobre el pill activo regresa al titular genérico. Un solo h1/p reales
+  // en el DOM; esto solo reescribe su texto (ver nota junto al bloque de
+  // pills arriba sobre por qué no se duplica el h1 por giro).
+  // Nota: este script usa define:vars, así que va sin comillas invertidas
+  // (template literals) a propósito — Astro las serializa como texto
+  // literal y el código nunca se ejecuta (bug real, ya pisado una vez en
+  // Analytics.astro).
+  const giroPills = document.querySelectorAll("[data-giro-pill]");
+  const titleMain = document.getElementById("hero-title-main");
+  const titleAccent = document.getElementById("hero-title-accent");
+  const subtitle = document.getElementById("hero-subtitle");
+  const highlight = document.getElementById("hero-highlight");
+  const highlightText = document.getElementById("hero-highlight-text");
+
+  const defaultTitleMain = titleMain ? titleMain.textContent : "";
+  const defaultTitleAccent = titleAccent ? titleAccent.textContent : "";
+  const defaultSubtitle = subtitle ? subtitle.textContent : "";
+
+  function aplicarGiro(valor) {
+    const g = giros.find(function (item) {
+      return item.valor === valor;
+    });
+
+    giroPills.forEach(function (pill) {
+      pill.setAttribute("aria-pressed", String(pill.dataset.giroPill === valor));
+    });
+
+    if (!g) {
+      if (titleMain) titleMain.textContent = defaultTitleMain;
+      if (titleAccent) titleAccent.textContent = defaultTitleAccent;
+      if (subtitle) subtitle.textContent = defaultSubtitle;
+      if (highlight) highlight.hidden = true;
+      return;
+    }
+
+    if (titleMain) titleMain.textContent = g.heroHeadline;
+    if (titleAccent) titleAccent.textContent = g.heroHeadlineAccent;
+    if (subtitle) subtitle.textContent = g.heroSub;
+    if (highlightText) highlightText.textContent = g.heroHighlight;
+    if (highlight) highlight.hidden = false;
+  }
+
+  giroPills.forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      const yaActivo = pill.getAttribute("aria-pressed") === "true";
+      aplicarGiro(yaActivo ? null : pill.dataset.giroPill);
+    });
+  });
 </script>

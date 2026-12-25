@@ -1,0 +1,68 @@
+---
+// Propuesta 3 del artifact "6 propuestas: giros de negocio + neuroventas"
+// (confirmada por el usuario 2026-12-24). Reemplaza el ángulo de "funciones
+// de software" por dolor específico → resultado específico, por giro — el
+// mismo catálogo que usa el wizard de onboarding (src/data/giros.ts), así
+// que un giro nuevo ahí aparece aquí solo, sin tocar este archivo.
+import { Briefcase, Pill, ShoppingBasket, PartyPopper, Scissors, Beer } from "@lucide/astro";
+import { giros } from "../../data/giros";
+
+const icons = {
+  Briefcase,
+  Pill,
+  ShoppingBasket,
+  PartyPopper,
+  Scissors,
+  Beer,
+};
+---
+
+<section id="giros" class="bg-surface py-20 sm:py-28">
+  <div class="mx-auto max-w-7xl px-6">
+    <div class="reveal mx-auto max-w-2xl text-center">
+      <p class="text-sm font-semibold tracking-wide text-accent-electric uppercase">
+        No es un sistema genérico
+      </p>
+      <h2 class="mt-4 font-display text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+        Hecho para tu tipo de negocio
+      </h2>
+      <p class="mt-4 text-lg text-text-secondary">
+        Salón de belleza o barbería, farmacia, abarrotes, eventos, bebidas o
+        servicios — son el mismo problema con detalles distintos. CLARVO ya
+        conoce los tuyos.
+      </p>
+    </div>
+
+    <div class="mt-14 grid grid-cols-1 gap-6 sm:mt-16 sm:grid-cols-2 lg:grid-cols-3">
+      {giros.map((g, i) => {
+        const Icon = icons[g.icon];
+        return (
+          <div
+            class="reveal rounded-2xl border border-border-translucent bg-surface-card p-6"
+            style={`transition-delay: ${(i % 3) * 80}ms`}
+          >
+            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-electric/10 text-accent-electric">
+              <Icon class="h-5 w-5" />
+            </span>
+            <p class="mt-4 font-display text-base font-bold text-text-primary">
+              {g.etiqueta}
+            </p>
+            <p class="mt-2 text-sm leading-relaxed text-text-secondary">
+              {g.painQuestion}
+            </p>
+            <p class="mt-2 text-sm font-semibold leading-relaxed text-accent-success">
+              {g.painFix}
+            </p>
+          </div>
+        );
+      })}
+    </div>
+
+    <p class="reveal mt-10 text-center text-sm text-text-muted">
+      ¿Tu negocio no entra en ninguno?{" "}
+      <button type="button" data-open-plan-picker class="font-semibold text-accent-electric hover:underline">
+        Cuéntanos qué necesitas
+      </button>.
+    </p>
+  </div>
+</section>

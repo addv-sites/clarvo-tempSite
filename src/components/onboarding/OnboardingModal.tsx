@@ -15,6 +15,7 @@ import {
 } from "../../lib/onboardingApi";
 import RecaptchaWidget from "./RecaptchaWidget";
 import { trackEvent, trackPurchaseOnce } from "../../lib/analytics";
+import { giros } from "../../data/giros";
 
 // Orden real del wizard (punto 429, corregido): el pago es el ÚLTIMO
 // paso antes de redirigir a Stripe, nunca el segundo. El webhook de
@@ -35,14 +36,10 @@ const PASOS_VALIDOS: Paso[] = ["plan", "empresa", "giro", "config", "credenciale
 // de onboardingBorrador.js. 'producto' no aparece aquí: es el default
 // implícito de "No estoy seguro / Decidir después", nunca una opción que
 // el visitante elija a mano.
-const GIROS_NEGOCIO: { valor: string; etiqueta: string; ejemplos: string }[] = [
-  { valor: "servicio", etiqueta: "Servicio base", ejemplos: "Consultorías, clases, talleres, trámites" },
-  { valor: "farmacia", etiqueta: "Farmacia", ejemplos: "Farmacias, boticas, droguerías" },
-  { valor: "abarrotes", etiqueta: "Abarrotes", ejemplos: "Tiendas de conveniencia, misceláneas, minisúper" },
-  { valor: "eventos", etiqueta: "Organizador de eventos", ejemplos: "Bodas, XV años, banquetes, renta de mobiliario" },
-  { valor: "salon", etiqueta: "Salón de belleza", ejemplos: "Estéticas, barberías, spas, manicure" },
-  { valor: "bebidas", etiqueta: "Vendedor de bebidas", ejemplos: "Depósitos, cervecerías, distribuidoras, vinaterías" },
-];
+// Catálogo (etiqueta/ejemplos) viene de src/data/giros.ts — única fuente,
+// compartida con el Hero y la sección "Hecho para tu giro" del sitio
+// público; los `valor` nunca cambian, son contrato con el backend.
+const GIROS_NEGOCIO = giros;
 
 // Resultado ya NO lo arma convertirBorrador() en el navegador (eso ahora
 // corre del lado del webhook de Stripe) — lo arma el polling de

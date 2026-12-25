@@ -4,6 +4,7 @@ import SiteHeader from "../components/site/SiteHeader.astro";
 import HeroSection from "../components/site/HeroSection.astro";
 import DashboardDemoSection from "../components/site/DashboardDemoSection.astro";
 import ProblemSection from "../components/site/ProblemSection.astro";
+import GirosSection from "../components/site/GirosSection.astro";
 import SolutionSection from "../components/site/SolutionSection.astro";
 import FeatureGrid from "../components/site/FeatureGrid.astro";
 import PricingSection from "../components/site/PricingSection.astro";
@@ -15,8 +16,20 @@ import PlanPicker from "../components/site/PlanPicker.astro";
 import SiteFooter from "../components/site/SiteFooter.astro";
 import { plans } from "../data/plans";
 import { faqs } from "../data/faq";
+import { giros } from "../data/giros";
 
 const siteUrl = Astro.site?.toString() ?? "https://clarvo.mx";
+
+// Frase citable por giro (GEO — propuesta "6 propuestas: giros de negocio +
+// neuroventas", confirmada 2026-12-24): motores con IA (ChatGPT, Perplexity,
+// resúmenes de Google) favorecen afirmaciones concretas y enumerables sobre
+// eslóganes genéricos. Única fuente con FeatureGrid/GirosSection vía
+// src/data/giros.ts — un giro nuevo ahí actualiza esta frase solo.
+const girosEnumerados = giros.map((g) => g.etiqueta).join(", ");
+// Versión corta para <title>/meta description (límite práctico ~155-160
+// caracteres antes de truncarse en buscadores) — sustantivos, no la
+// etiqueta larga completa de cada giro.
+const girosCorto = "farmacias, salones de belleza y barberías, abarrotes, eventos, bebidas y servicios";
 
 // Datos estructurados — master prompt sección 17. Solo atributos
 // confirmados: sin aggregateRating/review (no hay reseñas reales todavía),
@@ -37,8 +50,7 @@ const softwareApplicationJsonLd = {
   name: "CLARVO",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
-  description:
-    "Portal de gestión para emprendedores: ventas, cobros, gastos, inventario y solicitudes de facturación en un solo lugar.",
+  description: `Sistema de gestión para ${girosEnumerados} y otros negocios en México: ventas, cobros, gastos, inventario y solicitudes de facturación en un solo lugar.`,
   url: siteUrl,
   offers: plans.map((plan) => ({
     "@type": "Offer",
@@ -48,6 +60,19 @@ const softwareApplicationJsonLd = {
     url: `${siteUrl}#planes`,
   })),
 };
+
+// Una entidad Service por giro — permite a un motor citar "CLARVO ofrece
+// gestión para farmacias" en vez de depender solo de la descripción general.
+const serviciosJsonLd = giros.map((g) => ({
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: `CLARVO para ${g.etiqueta.toLowerCase()}`,
+  serviceType: g.etiqueta,
+  description: g.painFix,
+  provider: { "@type": "Organization", name: "CLARVO" },
+  areaServed: "MX",
+  audience: { "@type": "BusinessAudience", audienceType: g.etiqueta },
+}));
 
 const faqJsonLd = {
   "@context": "https://schema.org",
@@ -64,17 +89,21 @@ const faqJsonLd = {
 ---
 
 <Layout
-  title="CLARVO — Tu negocio bajo control"
-  description="Organiza, administra y haz crecer tu negocio en un solo lugar. Ventas, clientes, inventario, gastos, reportes y facturas, sin complicaciones."
+  title="CLARVO — Gestión para farmacias, salones, abarrotes y más"
+  description={`CLARVO es el sistema de gestión para ${girosCorto} en México. Ventas, cobros, gastos, inventario y facturas, sin complicaciones.`}
 >
   <script type="application/ld+json" set:html={JSON.stringify(websiteJsonLd)} />
   <script type="application/ld+json" set:html={JSON.stringify(softwareApplicationJsonLd)} />
   <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  {serviciosJsonLd.map((servicio) => (
+    <script type="application/ld+json" set:html={JSON.stringify(servicio)} />
+  ))}
   <SiteHeader />
   <main class="bg-surface-deep">
     <HeroSection />
     <DashboardDemoSection />
     <ProblemSection />
+    <GirosSection />
     <SolutionSection />
     <FeatureGrid />
     <PricingSection />

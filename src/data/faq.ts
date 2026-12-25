@@ -11,6 +11,10 @@ export const faqs = [
     a: "El sistema que te enseña a administrar mientras lo usas. Ventas, cobros, gastos, inventario y facturación en un solo lugar, en vez de Excel, WhatsApp y cuadernos sueltos.",
   },
   {
+    q: "¿Sirve CLARVO para mi tipo de negocio?",
+    a: "Sí. CLARVO está hecho para farmacias, salones de belleza y barberías (es el mismo giro), tiendas de abarrotes, organizadores de eventos, depósitos de bebidas y negocios de servicio — cada uno con lo que realmente necesita: caducidades y lotes en farmacia, agenda y comisiones en salón o barbería, cotización y anticipo en eventos, stock al día en abarrotes, créditos y reparto en bebidas.",
+  },
+  {
     q: "¿Necesito instalar algo o comprar equipo?",
     a: "No. Tu celular, tablet o computadora ya son tu punto de venta — apuntas la cámara al código de barras y listo. Lectores externos e impresoras de ticket son opcionales, nunca obligatorios.",
   },
