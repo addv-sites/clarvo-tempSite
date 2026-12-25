@@ -253,6 +253,81 @@ usuario — nunca inventes una IP/host/ruta. Mismo VPS que portalFac/Clarvo
 (`64.177.56.96`), stack de docker-compose plano aparte (puerto loopback
 8090), no Swarm.
 
+## Cotizador "a la medida": Promociones/Resumen financiero/BI + fix del CTA de Giros (24 dic 2026, YA EN PRODUCCIÓN)
+
+Commit `451970c` (ya desplegado a `clarvo.mx` esa misma sesión, confirmado
+real con `curl`). El checklist de `src/components/site/CotizadorSection.astro`
+("Arma tu plan a la medida") no incluía 3 funcionalidades reales del
+producto — se agregaron `Promociones`, `Resumen financiero` y
+`BI y tendencias` (15 ítems en total, mismo grid de 3 columnas). Además,
+el link "¿Tu negocio no entra en ninguno? Cuéntanos qué necesitas" de
+`GirosSection.astro` abría el selector de plan pagado
+(`data-open-plan-picker`) — no tenía sentido para esa intención — se
+corrigió a `href="#cotizador-a-medida"`, consistente con
+`PricingSection`/`SiteFooter`. El envío de correo no cambió (mismo
+endpoint de Apps Script que ya usaba el cotizador).
+
+## Sección "También es tu caja registradora" — lector de código + impresión de tickets (24-25 dic 2026, LOCAL, aún SIN desplegar)
+
+Pedido del usuario: el sitio no mencionaba el lector de código de barras
+(cámara del dispositivo, también compatible con pistolas USB/Bluetooth —
+real en `portalFac/frontend/scanner.js`) ni la impresión de tickets
+térmicos 58mm/80mm (real en `portalFac/frontend/admin.js`). Se generaron 5
+propuestas de arquitectura de la información (Artifact, ver historial de
+chat si hace falta el razonamiento completo) — el usuario eligió la
+**propuesta 2**: sección dedicada que declara "CLARVO también es tu caja
+registradora", con la escena completa escanear → registrar venta →
+imprimir.
+
+**Implementado**: `src/components/site/PosHardwareSection.astro` (nueva),
+insertada en `src/pages/index.astro` entre `FeatureGrid` y
+`PricingSection` (capítulo final de "qué incluye" antes de ver precios).
+Íconos reales de `@lucide/astro` (`ScanBarcode`, `Printer`), mismos
+tokens de marca que el resto del sitio (`--color-accent-electric`, etc.),
+mismo patrón `reveal` de scroll-in que los demás componentes.
+
+**Botones "Ver video" (agregados después, mismo día)**: cada tarjeta
+(escaneo/impresión) tiene su propio botón "Ver video" junto al ícono,
+reusando EXACTO el mismo patrón de `<dialog>` que `HeroSection.astro`
+(`hero-video-trigger`/`hero-video-dialog`) — aquí generalizado con
+`data-video-trigger="scan"|"print"` para no duplicar el script 2 veces.
+**Los archivos de video AÚN NO EXISTEN** — el código ya los referencia
+(`/videos/pos-scan-demo.mp4` + `/videos/pos-scan-demo-poster.jpg`,
+`/videos/pos-print-demo.mp4` + `/videos/pos-print-demo-poster.jpg`,
+mismo patrón que `/videos/hero-demo.mp4`) pero `public/videos/` solo
+tiene los 2 del Hero. Antes de dar esto por "completo", subir esos 4
+archivos a `public/videos/` con esos nombres exactos — sin ellos el botón
+abre el diálogo pero el reproductor queda vacío (comportamiento esperado,
+no es un bug).
+
+**Estado real al cierre de esta sesión: SOLO EN LOCAL**
+(`npm run dev`/`npm run build`, ambos verificados limpios). **Sin commit,
+sin push, sin desplegar a `clarvo.mx`** — el usuario pidió explícitamente
+revisarlo primero en su propio navegador antes de decidir si pasa a
+producción. Si una sesión futura retoma este punto: confirmar con el
+usuario si ya decidió (commit + deploy) antes de asumir cualquier cosa —
+revisar `git status`/`git log` de este repo para ver si ya se commiteó
+desde entonces.
+
+Para revisar en vivo: `npm run dev -- --port 4322` (o el puerto libre que
+sea) y abrir `http://localhost:XXXX/#` (la sección queda entre "Funciones"
+y "Planes" del home). Una vez el usuario diga que sí: `git add` de
+`CLAUDE.md`, `src/pages/index.astro` y
+`src/components/site/PosHardwareSection.astro` (NUNCA `git add -A` — este
+repo suele traer cambios sin commitear de `.claude/helpers/*`/
+`package-lock.json` que son de tooling, no de este cambio) → commit →
+`git push origin <rama actual>` → seguir el runbook de
+`VULTR/prodDoc.html` tal cual (ya probado 2 veces hoy, funciona).
+
+**Nota de convención de este repo, no seguida en los commits de hoy**: la
+regla de arriba (`## Rules`) dice "NEVER add a Co-Authored-By trailer...
+unless `.claude/settings.json` has `attribution.commit` set" — ese ajuste
+NO está presente aquí, y los commits `d0e7977`/`451970c` de hoy sí
+llevaron el trailer (hábito importado de `portalFac`, donde si aplica).
+No se reescribió el historial ya pusheado por lo riesgoso que es
+(force-push) — simple descuido de esta sesión, ya corregido para
+cualquier commit nuevo de este punto en adelante.
+
 ## Google Analytics 4 (2026-11-19)
 
 Implementado completo — snippet GA4 + consentimiento de cookies +

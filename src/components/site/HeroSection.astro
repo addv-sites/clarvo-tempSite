@@ -112,7 +112,7 @@ import { giros } from "../../data/giros";
       </button>
       <video
         id="hero-video-player"
-        class="aspect-video w-full rounded-2xl bg-black"
+        class="aspect-video h-auto max-h-[85dvh] w-auto max-w-full rounded-2xl bg-black"
         controls
         preload="none"
         poster="/videos/hero-demo-poster.jpg"
@@ -125,8 +125,18 @@ import { giros } from "../../data/giros";
 </section>
 
 <style>
+  /* Centrado real en cualquier viewport (bug reportado: en pantallas bajas
+     el video se salía del encuadre y dejaba de verse centrado) — el
+     navegador ya centra `<dialog>` con margin:auto, pero sin un tope de
+     alto el contenido podía exceder el viewport y quedar recortado contra
+     el borde superior. 90dvh en vez de 90vh: en móvil, vh no descuenta la
+     barra de direcciones (ui-ux-pro-max, regla "Viewport Units"). El video
+     usa max-height propio (85dvh, deja margen para el botón de cerrar) en
+     vez de w-full, para que nunca se estire más allá de lo que cabe. */
   .hero-video-dialog {
     margin: auto;
+    max-height: 90dvh;
+    max-width: min(92vw, 56rem);
   }
   .hero-video-dialog::backdrop {
     background: rgba(2, 6, 23, 0.8);

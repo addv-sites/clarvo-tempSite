@@ -1,0 +1,203 @@
+---
+// Propuesta 2 del artifact "5 propuestas: lector de código + impresión de
+// tickets" (elegida por el usuario, 2026-12-25) — declara que CLARVO
+// también es un punto de venta real (escanear → registrar venta →
+// imprimir), no solo administración para después. Nada de hardware
+// propietario: cámara del dispositivo (BarcodeDetector nativo + respaldo,
+// ver portalFac/frontend/scanner.js) e impresión vía el diálogo nativo del
+// navegador en formato 58mm/80mm (ver portalFac/frontend/admin.js) — por
+// eso la franja final aclara "sin POS dedicado que comprar".
+import { ScanBarcode, Printer } from "@lucide/astro";
+---
+
+<section class="bg-surface py-20 sm:py-28">
+  <div class="mx-auto max-w-5xl px-6">
+    <div class="reveal mx-auto max-w-2xl text-center">
+      <p class="text-sm font-semibold tracking-wide text-accent-electric uppercase">
+        No solo para después — también para el mostrador
+      </p>
+      <h2 class="mt-4 font-display text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+        También es tu caja registradora
+      </h2>
+      <p class="mt-4 text-lg text-text-secondary">
+        Escanea el producto, CLARVO lo agrega a la venta y te entrega el
+        ticket — sin comprar un POS aparte ni instalar nada raro.
+      </p>
+    </div>
+
+    <div class="mt-14 grid gap-6 sm:mt-16 lg:grid-cols-2">
+      <div class="reveal flex flex-col rounded-3xl border border-border-translucent bg-surface-card p-8">
+        <div class="flex items-center justify-between">
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-electric/10 text-accent-electric">
+            <ScanBarcode class="h-5 w-5" />
+          </span>
+          <button
+            type="button"
+            data-video-trigger="scan"
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary transition hover:text-text-primary"
+          >
+            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            Ver video
+          </button>
+        </div>
+        <h3 class="mt-5 font-display text-lg font-bold text-text-primary">
+          Escanea con lo que ya tienes
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-text-secondary">
+          La cámara de tu celular, tablet o laptop basta. ¿Ya usas una
+          pistola lectora USB o Bluetooth? También funciona, tal cual.
+        </p>
+
+        <div class="relative mx-auto mt-8 flex h-64 w-40 items-center justify-center overflow-hidden rounded-[2rem] border-4 border-surface-container bg-surface-deep">
+          <div class="absolute inset-3 rounded-xl border-2 border-dashed border-accent-electric/50"></div>
+          <div class="absolute left-3 right-3 top-1/2 h-0.5 -translate-y-1/2 bg-accent-electric shadow-[0_0_12px_var(--color-accent-electric)]"></div>
+          <div class="pos-barcode h-9 w-28"></div>
+        </div>
+      </div>
+
+      <div class="reveal flex flex-col rounded-3xl border border-border-translucent bg-surface-card p-8" style="transition-delay: 100ms">
+        <div class="flex items-center justify-between">
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-electric/10 text-accent-electric">
+            <Printer class="h-5 w-5" />
+          </span>
+          <button
+            type="button"
+            data-video-trigger="print"
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary transition hover:text-text-primary"
+          >
+            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            Ver video
+          </button>
+        </div>
+        <h3 class="mt-5 font-display text-lg font-bold text-text-primary">
+          Imprime el ticket al momento
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-text-secondary">
+          Formato listo para rollo térmico de 58mm u 80mm — en la
+          impresora que ya está conectada en tu mostrador.
+        </p>
+
+        <div class="mx-auto mt-8 flex flex-col items-center">
+          <div class="w-28 -translate-y-1.5 rounded-sm bg-slate-100 px-3 py-3 text-left font-mono text-[9px] leading-relaxed text-slate-800 shadow-xl">
+            <p class="text-center font-bold">CLARVO</p>
+            <hr class="my-1 border-dashed border-slate-400" />
+            <p>Panadería La Espiga</p>
+            <p>2x Pan dulce ..... $45.00</p>
+            <p>1x Café ........... $28.00</p>
+            <hr class="my-1 border-dashed border-slate-400" />
+            <p class="text-center font-bold">TOTAL $73.00</p>
+          </div>
+          <div class="relative h-16 w-36 rounded-b-md rounded-t-lg border border-border-translucent bg-surface-container-low">
+            <div class="absolute -top-1 left-3 right-3 h-2 rounded bg-surface-deep"></div>
+            <div class="absolute right-3 top-3 h-1.5 w-1.5 rounded-full bg-accent-success shadow-[0_0_8px_var(--color-accent-success)]"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal mt-10 flex flex-wrap items-center justify-center gap-3">
+      {[
+        "Sin POS dedicado que comprar",
+        "Funciona en el celular que ya usas",
+        "Ticket listo para 58mm / 80mm",
+      ].map((t) => (
+        <span class="rounded-full border border-border-translucent px-4 py-2 text-xs text-text-secondary">
+          {t}
+        </span>
+      ))}
+    </div>
+  </div>
+
+  {[
+    { tipo: "scan", titulo: "Escaneo de código de barras", archivo: "siteScanner" },
+    { tipo: "print", titulo: "Impresión de ticket térmico", archivo: "impresoraClarvoSite" },
+  ].map(({ tipo, titulo, archivo }) => (
+    <dialog
+      id={`pos-video-dialog-${tipo}`}
+      class="pos-video-dialog w-full max-w-4xl rounded-2xl border border-white/10 bg-surface-deep p-0 backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+    >
+      <div class="relative">
+        <button
+          type="button"
+          data-video-close={tipo}
+          aria-label="Cerrar video"
+          class="absolute -top-3 -right-3 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-surface-deep text-text-secondary transition hover:text-text-primary sm:-top-4 sm:-right-4"
+        >
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+          </svg>
+        </button>
+        <video
+          data-video-player={tipo}
+          class="aspect-video h-auto max-h-[85dvh] w-auto max-w-full rounded-2xl bg-black"
+          controls
+          preload="none"
+          aria-label={titulo}
+        >
+          <source src={`/videos/${archivo}.mp4`} type="video/mp4" />
+          Tu navegador no soporta la reproducción de video.
+        </video>
+      </div>
+    </dialog>
+  ))}
+</section>
+
+<style>
+  /* Patrón de barras — no hay utilidad de Tailwind para repeating-linear-gradient. */
+  .pos-barcode {
+    background-image: repeating-linear-gradient(
+      90deg,
+      #fff 0 2px,
+      transparent 2px 5px,
+      #fff 5px 7px,
+      transparent 7px 10px
+    );
+  }
+  /* Mismo fix de centrado que HeroSection.astro (bug real: sin tope de
+     alto, el diálogo se recortaba contra el borde superior en viewports
+     bajos y dejaba de verse centrado al abrirlo). Ver el comentario
+     completo allá. */
+  .pos-video-dialog {
+    margin: auto;
+    max-height: 90dvh;
+    max-width: min(92vw, 56rem);
+  }
+  .pos-video-dialog::backdrop {
+    background: rgba(2, 6, 23, 0.8);
+  }
+</style>
+
+<script>
+  // Mismo patrón que HeroSection (hero-video-trigger/dialog) — 2 instancias
+  // (scan/print) resueltas por data-attribute en vez de duplicar el script
+  // 2 veces. Archivos reales subidos por el usuario el 24-dic-2026:
+  // public/videos/siteScanner.mp4 (escaneo) e
+  // public/videos/impresoraClarvoSite.mp4 (impresión) — sin poster, el
+  // diálogo abre directo en negro y arranca el play().
+  document.querySelectorAll<HTMLButtonElement>("[data-video-trigger]").forEach((trigger) => {
+    const tipo = trigger.dataset.videoTrigger;
+    const dialog = document.getElementById(`pos-video-dialog-${tipo}`) as HTMLDialogElement | null;
+    const video = document.querySelector<HTMLVideoElement>(`[data-video-player="${tipo}"]`);
+    const closeBtn = document.querySelector<HTMLButtonElement>(`[data-video-close="${tipo}"]`);
+
+    trigger.addEventListener("click", () => {
+      dialog?.showModal();
+      video?.play().catch(() => {});
+    });
+
+    function cerrar() {
+      video?.pause();
+      dialog?.close();
+    }
+
+    closeBtn?.addEventListener("click", cerrar);
+    dialog?.addEventListener("click", (e) => {
+      if (e.target === dialog) cerrar();
+    });
+    dialog?.addEventListener("close", () => video?.pause());
+  });
+</script>
