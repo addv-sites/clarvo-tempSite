@@ -243,6 +243,16 @@ fetch client-side a `PUBLIC_LEADS_ENDPOINT` (Google Apps Script → Sheet +
 correo) — el sitio sigue 100% estático, sin backend propio, nada de esto
 se tocó al dockerizar. Ver README.md, sección "Despliegue (Docker, VPS)".
 
+**Acceso SSH y runbook real del VPS (24-25 dic 2026)**: `VULTR/prodDoc.html`
+(gitignored, nunca transcribir su contenido a un archivo trackeado) tiene
+el host, la llave SSH y el comando exacto de despliegue
+(`git archive HEAD` → `scp` → verificar `md5sum` → extraer encima de
+`/opt/clarvo-site/` en el servidor, sin tocar su `.env` real → `./actualizar.sh`).
+Si no existe ese archivo en tu checkout, créalo pidiendo los accesos al
+usuario — nunca inventes una IP/host/ruta. Mismo VPS que portalFac/Clarvo
+(`64.177.56.96`), stack de docker-compose plano aparte (puerto loopback
+8090), no Swarm.
+
 ## Google Analytics 4 (2026-11-19)
 
 Implementado completo — snippet GA4 + consentimiento de cookies +

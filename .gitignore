@@ -38,3 +38,7 @@ public/images/dashboard/reference/
 # Runtime cache / personal-machine config — no es código del sitio
 .swarm/
 .claude/settings.local.json
+
+# Accesos reales de producción (SSH, IP, rutas del VPS) — NUNCA al repo,
+# mismo criterio que portalFac/VULTR/. Ver VULTR/prodDoc.html local.
+VULTR/
