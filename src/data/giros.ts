@@ -27,7 +27,7 @@ export interface GiroInfo {
   painQuestion: string;
   /** Resultado concreto que resuelve ese dolor. */
   painFix: string;
-  icon: "Briefcase" | "Pill" | "ShoppingBasket" | "PartyPopper" | "Scissors" | "Beer";
+  icon: "Briefcase" | "Pill" | "ShoppingBasket" | "PartyPopper" | "Scissors" | "Beer" | "Wrench" | "Boxes";
 }
 
 export const giros: GiroInfo[] = [
@@ -108,5 +108,31 @@ export const giros: GiroInfo[] = [
     painQuestion: "¿Pierdes la cuenta de quién te debe del reparto?",
     painFix: "Créditos, reparto y cobros, siempre al día.",
     icon: "Beer",
+  },
+  {
+    valor: "refaccionaria",
+    etiqueta: "Refaccionaria",
+    ejemplos: "Autopartes, refacciones, accesorios automotrices",
+    pill: "Refaccionaria",
+    heroHeadline: "Tu refaccionaria,",
+    heroHeadlineAccent: "bajo control.",
+    heroSub: "Existencia por refacción y compatibilidad por modelo, ventas de mostrador y cobros — sin perder la cuenta de qué pieza es para qué carro.",
+    heroHighlight: "Balata delantera: quedan 2 piezas",
+    painQuestion: "¿Se te confunden las refacciones compatibles entre modelos?",
+    painFix: "Catálogo por pieza y modelo, con existencia al día.",
+    icon: "Wrench",
+  },
+  {
+    valor: "materiaprima",
+    etiqueta: "Venta de materias primas",
+    ejemplos: "Proveedores de insumos y materiales a granel para otros negocios",
+    pill: "Materias primas",
+    heroHeadline: "Tu venta de materias primas,",
+    heroHeadlineAccent: "bajo control.",
+    heroSub: "Inventario a granel, precios por volumen y crédito a tus clientes mayoristas, siempre claros.",
+    heroHighlight: "Pedido de 500kg pendiente de surtir",
+    painQuestion: "¿Pierdes margen por no saber tu costo real por kilo o por lote?",
+    painFix: "Costos y precios por volumen, siempre claros.",
+    icon: "Boxes",
   },
 ];

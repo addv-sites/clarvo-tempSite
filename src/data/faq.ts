@@ -12,7 +12,7 @@ export const faqs = [
   },
   {
     q: "¿Sirve CLARVO para mi tipo de negocio?",
-    a: "Sí. CLARVO está hecho para farmacias, salones de belleza y barberías (es el mismo giro), tiendas de abarrotes, organizadores de eventos, depósitos de bebidas y negocios de servicio — cada uno con lo que realmente necesita: caducidades y lotes en farmacia, agenda y comisiones en salón o barbería, cotización y anticipo en eventos, stock al día en abarrotes, créditos y reparto en bebidas.",
+    a: "Sí. CLARVO está hecho para farmacias, salones de belleza y barberías (es el mismo giro), tiendas de abarrotes, organizadores de eventos, depósitos de bebidas, refaccionarias, ventas de materias primas y negocios de servicio — cada uno con lo que realmente necesita: caducidades y lotes en farmacia, agenda y comisiones en salón o barbería, cotización y anticipo en eventos, stock al día en abarrotes, créditos y reparto en bebidas, catálogo por pieza y modelo en refaccionaria, precios por volumen en venta de materias primas.",
   },
   {
     q: "¿Necesito instalar algo o comprar equipo?",

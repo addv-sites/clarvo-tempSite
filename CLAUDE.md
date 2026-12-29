@@ -328,6 +328,117 @@ No se reescribió el historial ya pusheado por lo riesgoso que es
 (force-push) — simple descuido de esta sesión, ya corregido para
 cualquier commit nuevo de este punto en adelante.
 
+## Giro "Refaccionaria" + "Punto de venta genérico" explícito en onboarding (2026-12-28)
+
+Decisión del usuario: construir el giro "Refaccionaria" (autopartes/
+refacciones) como un 8vo `modo_venta` real y permanente en
+`control_tenants.tenants` (portalFac), con las 4 funcionalidades que
+faltaban para el 100% de compatibilidad (marca/fabricante, compatibilidad
+vehicular, devolución/garantía guiada, pedido especial a proveedor) ya
+implementadas y con pruebas (unitarias+integración+regresión+seguridad)
+del lado de `portalFac`. Este repo (`clarvo-Site`) solo necesitaba
+reflejarlo en el onboarding/marketing, sin lógica de negocio propia.
+
+**`src/data/giros.ts` es la ÚNICA fuente compartida** entre el sitio
+público (`HeroSection.astro`, pill selector; `GirosSection.astro`,
+tarjetas) Y el wizard de onboarding
+(`src/components/onboarding/OnboardingModal.tsx:
+const GIROS_NEGOCIO = giros;`) — un giro nuevo se agrega UNA SOLA VEZ
+ahí, nunca duplicado en los 3 lugares por separado (refactor ya hecho
+antes de este punto, confirmado al tocar este trabajo). Ya incluye
+`refaccionaria` (ícono `Wrench`) y `materiaprima` (ícono `Boxes`), con
+`GiroInfo.icon` extendido a esa unión de tipos.
+
+**"Punto de venta genérico" como opción explícita, no un link sutil**
+(pedido textual del usuario: "para cuando no saben escoger o identificar
+su giro, que es la vista clásica"): en `PasoGiro` de `OnboardingModal.tsx`
+se reemplazó el link de texto "No estoy seguro / decidir después" por una
+tarjeta de la MISMA familia visual que el resto de giros (variante de
+borde punteado para diferenciarla sutilmente de un giro real), que llama
+`onElegirGiro("producto")` — el giro `producto` (Vista clásica) ya existía
+en el catálogo de `modo_venta`, esta tarjeta solo lo hace seleccionable de
+forma explícita en el wizard en vez de ser un escape hatch escondido.
+
+**Verificado real en navegador, no solo `npm run build`** (dev server
+`npm run dev -- --port 4322`, Chrome vía claude-in-chrome MCP, wizard
+completo de 6 pasos: Confirma tu plan → Datos de tu empresa → ¿Cuál es el
+giro? → Configura tu panel admin → Usuario y contraseña del admin →
+Método de pago): la tarjeta "Refaccionaria" y la nueva "Punto de venta
+genérico" renderizan correctamente, se puede seleccionar "Refaccionaria"
+y el wizard avanza limpio hasta Stripe (reCAPTCHA de prueba) sin ningún
+error de consola. **No se completó el pago real** (fuera de alcance de
+una verificación funcional — nunca forzar un cargo real de Stripe sin
+autorización explícita aparte).
+
+**Gotcha real encontrado en esta misma verificación, documentado aquí
+para no repetirlo**: si el dev server de Astro no arranca en el puerto
+`4321` (ocupado) y cae a otro puerto (`4322` en esta sesión), el
+onboarding revienta en el PRIMER paso con "No se pudo conectar" — es CORS
+del backend de `portalFac` (`ONBOARDING_CORS_ORIGIN` en su `.env` local
+solo traía `4321`/`4521`/`8090`), no un bug de este repo. Si el dev
+server de `clarvo-Site` corre en un puerto no listado ahí, agregarlo a
+`ONBOARDING_CORS_ORIGIN` y recrear `backend`+`control` de portalFac
+(`docker compose up -d --force-recreate backend control`, nunca solo
+`restart` — no relee `.env`) antes de sospechar de este repo.
+
+## Giro "Venta de materias primas" al 100% de compatibilidad (portalFac punto 550, 28-29 dic 2026)
+
+Mismo patrón que el punto anterior (Refaccionaria): el usuario pidió
+construir en `portalFac` las funcionalidades que faltaban para el 100%
+de compatibilidad del giro "Venta de materias primas" (control de
+lotes/remesas con consumo FEFO real, precios por volumen, líneas extra
+en Pedidos, cantidad mínima de pedido) — ya implementadas, probadas
+(unitarias+integración+regresión+seguridad+funcional real contra
+Docker/MySQL) y commiteadas del lado de `portalFac` (ver su
+`PROJECT_STATE.md` punto 550). **Este repo no necesitó NINGÚN cambio de
+código para este punto** — a diferencia de Refaccionaria (que sí
+requirió agregar la tarjeta "Punto de venta genérico"), `materiaprima`
+ya estaba completo en los 3 consumidores de `src/data/giros.ts` desde
+antes de que el punto 550 empezara:
+
+- **`HeroSection.astro`** (pill selector, línea ~31: `{giros.map((g) =>
+  ...)}`) y **`GirosSection.astro`** (tarjetas, línea ~39: `{giros.map((g,
+  i) => ...)}`) iteran el arreglo COMPLETO — cualquier giro nuevo
+  agregado a `giros.ts` aparece automático en ambos, sin tocar ninguno
+  de los 2 componentes.
+- **`OnboardingModal.tsx`** (`const GIROS_NEGOCIO = giros;`) — mismo
+  criterio, el wizard ya ofrecía "Venta de materias primas" como
+  tarjeta seleccionable desde que `giros.ts` la trae (confirmado real en
+  la verificación del punto de Refaccionaria: la captura de pantalla del
+  paso "¿Cuál es el giro de tu negocio?" ya mostraba "Venta de materias
+  primas" junto a "Refaccionaria" y "Punto de venta genérico", sin que
+  nadie hubiera tocado ese componente para materiaprima específicamente).
+
+**Hallazgo real que vale la pena dejar registrado**: el copy de
+marketing de esta entrada (`giros.ts`, `valor: "materiaprima"`) ya
+prometía, desde antes del punto 550, exactamente las 2 funcionalidades
+que acababan de construirse de verdad:
+- `painQuestion: "¿Pierdes margen por no saber tu costo real por kilo o
+  por lote?"` — "por lote" era aspiracional hasta el punto 550 (antes,
+  ni Farmacia ni ningún giro tenía control de lotes real, ver el gotcha
+  ya documentado en `portalFac/CLAUDE.md`).
+- `painFix: "Costos y precios por volumen, siempre claros."` — "precios
+  por volumen" tampoco existía en ningún giro hasta este mismo punto.
+
+Es decir: quien escribió este copy en una sesión anterior ya conocía
+(o anticipó bien) el roadmap real del producto — el copy no tuvo que
+cambiarse para "ponerse al día" con el producto, fue al revés: el
+producto se puso al día con lo que el copy ya prometía. Si una sesión
+futura revisa este archivo y encuentra una promesa de copy que TODAVÍA
+no es cierta en `portalFac`, no asumir que es un error de redacción —
+puede ser la misma situación (copy adelantado al producto), verificar
+contra `PROJECT_STATE.md` antes de "corregirlo".
+
+**Verificación real de este punto específico**: no se repitió el
+flujo completo de navegador (ya se había verificado para Refaccionaria
+en el mismo paso del wizard, que es donde vive materiaprima también,
+sin código nuevo que probar aquí) — se confirmó por lectura de código
+(`grep` de los 3 consumidores) que el dato fluye correcto. Si se quiere
+una verificación visual nueva, el flujo es idéntico al ya documentado
+arriba para Refaccionaria (`npm run dev -- --port 4322` +
+claude-in-chrome), eligiendo "Venta de materias primas" en vez de
+"Refaccionaria" en el paso 3 del wizard.
+
 ## Google Analytics 4 (2026-11-19)
 
 Implementado completo — snippet GA4 + consentimiento de cookies +

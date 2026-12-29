@@ -29,13 +29,18 @@ type Paso = "plan" | "empresa" | "giro" | "config" | "credenciales" | "pago" | "
 const PASOS_VALIDOS: Paso[] = ["plan", "empresa", "giro", "config", "credenciales", "pago", "completado"];
 
 // Arquitectura A ("Registrar venta" por giro de negocio, punto en curso):
-// mismos 6 valores que el ENUM de `tenants.modo_venta`
+// mismos valores que el ENUM de `tenants.modo_venta`
 // (control/scripts/ensureSchema.js) y MODOS_VENTA_VALIDOS
 // (control/utils/tenantIntake.js) — duplicado a propósito, repos
 // separados sin build step compartido, mismo criterio que PLANES_PUBLICOS
 // de onboardingBorrador.js. 'producto' no aparece aquí: es el default
 // implícito de "No estoy seguro / Decidir después", nunca una opción que
 // el visitante elija a mano.
+// "refaccionaria" y "materiaprima" (28-dic-2026): ENUM de
+// portalFac/control confirmado real contra MySQL (`SELECT COLUMN_TYPE
+// FROM INFORMATION_SCHEMA.COLUMNS`) — ya los acepta, commit `3e3488a`
+// de portalFac (puntos 549-550), con tests dedicados de la migración.
+// Seguro desplegar.
 // Catálogo (etiqueta/ejemplos) viene de src/data/giros.ts — única fuente,
 // compartida con el Hero y la sección "Hecho para tu giro" del sitio
 // público; los `valor` nunca cambian, son contrato con el backend.
@@ -1173,17 +1178,29 @@ function PasoGiro({
             </button>
           );
         })}
-      </div>
 
-      <button
-        type="button"
-        onClick={() => onElegirGiro("")}
-        className={`mt-3 text-xs font-semibold underline-offset-2 transition hover:underline ${
-          estado.giroNegocio ? "text-text-muted" : "text-accent-electric"
-        }`}
-      >
-        No estoy seguro / decidir después
-      </button>
+        {/* Arquitectura A (punto en curso, dic 2026): opción explícita de
+            primera clase para quien no identifica su giro — antes solo
+            existía como un link de texto chico ("No estoy seguro / decidir
+            después"), decisión del usuario de subirla a tarjeta igual de
+            visible que las demás. Mapea al mismo giro 'producto' ("Vista
+            clásica") que ya usa /admin internamente — nunca un giro nuevo,
+            es literalmente el comportamiento de siempre sin adaptar nada. */}
+        <button
+          type="button"
+          onClick={() => onElegirGiro("producto")}
+          className={`block w-full rounded-lg border border-dashed px-4 py-3 text-left transition ${
+            estado.giroNegocio === "producto"
+              ? "border-accent-electric bg-accent-electric/10"
+              : "border-border-translucent bg-surface hover:border-accent-electric/50"
+          }`}
+        >
+          <span className="block text-sm font-semibold text-text-primary">Punto de venta genérico</span>
+          <span className="mt-0.5 block text-xs text-text-muted">
+            ¿No identificas tu giro? Empieza con la vista clásica de CLARVO — la puedes cambiar después desde tu panel admin.
+          </span>
+        </button>
+      </div>
 
       <div className="flex gap-3">
         <BotonAtras onClick={onAtras} />
